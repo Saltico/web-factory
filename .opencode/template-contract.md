@@ -60,6 +60,7 @@ The component MUST:
 - Generate `og:title`, `og:description`, `og:image`, `og:type`, `og:url`
 - Generate `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`
 - Generate `hreflang` alternate links when provided
+- `hreflang="x-default"` ALWAYS points to the default-locale version of the page (unprefixed route, e.g. `/en/x` -> `/x`), never to the current page's canonical. With i18n disabled it equals the canonical
 - Inject JSON-LD schemas via `<script type="application/ld+json">`
 
 ## BaseLayout.astro
@@ -69,7 +70,7 @@ The base layout MUST:
 - Include a skip-to-content link (`SkipLink.astro`) as the first focusable element in `<body>`
 - Include `SEO.astro` in `<head>` (not `MetaTags.astro` directly)
 - Include GTM snippet when `PUBLIC_GTM_ID` env var is present (in `<head>`, exactly once)
-- Include GA4 snippet when `PUBLIC_GA4_ID` env var is present (in `<head>`, exactly once)
+- Include GA4 snippet when `PUBLIC_GA4_ID` env var is present AND `PUBLIC_GTM_ID` is absent (in `<head>`, exactly once). GTM has priority: if `PUBLIC_GTM_ID` exists, direct GA4 is not injected; direct GA4 only without GTM
 - Include Consent Mode defaults before analytics scripts
 - Inject `Organization` and `WebSite` JSON-LD on every page via seo.ts
 - Inject `LocalBusiness` JSON-LD when contact data is available
@@ -153,6 +154,7 @@ Before publishing a new version of the template repo, verify:
 
 - [ ] All required files exist (see structure above)
 - [ ] `SEO.astro` accepts the documented props and is immutable
+- [ ] `hreflang="x-default"` points to the default-locale version of the page
 - [ ] `BaseLayout.astro` uses `SEO.astro` (not `MetaTags.astro` directly)
 - [ ] `<html lang>` is dynamic from `siteLanguage` or prop
 - [ ] Dark mode toggle (`ThemeToggle.astro`) is isolated and removable
@@ -160,7 +162,7 @@ Before publishing a new version of the template repo, verify:
 - [ ] All env vars are read from `import.meta.env` with fallbacks
 - [ ] Contact data reads from `PUBLIC_CONTACT_*` env vars
 - [ ] GTM snippet conditional on `PUBLIC_GTM_ID`
-- [ ] GA4 snippet conditional on `PUBLIC_GA4_ID`
+- [ ] GA4 snippet conditional on `PUBLIC_GA4_ID` and only when `PUBLIC_GTM_ID` is absent (GTM has priority: if `PUBLIC_GTM_ID` exists, no direct GA4; direct GA4 only without GTM)
 - [ ] Consent Mode defaults before analytics
 - [ ] `npm run build` succeeds with zero errors
 - [ ] Sitemap is generated

@@ -20,6 +20,7 @@ Practical checklist the 03-seo-auditor can verify line by line on any generated 
 - [ ] `PUBLIC_GTM_ID` is present in `.env` when `features.gtm_id` is set in site-spec.json.
 - [ ] GTM snippet is injected exactly once in `<head>` (no duplicates).
 - [ ] No duplicate analytics scripts (GTM + GA4 should not both fire the same pageview unless intended).
+- [ ] GTM has priority: if `PUBLIC_GTM_ID` is set, the built HTML has NO direct `gtag/js` snippet (never GTM and direct gtag at once); direct GA4 only when there is no GTM.
 
 ## Canonical & Open Graph
 
@@ -28,6 +29,7 @@ Practical checklist the 03-seo-auditor can verify line by line on any generated 
 - [ ] `og:description` is present on every page.
 - [ ] `og:image` is present on every page (falls back to `seo.defaultImage`).
 - [ ] `twitter:card` meta tag is set (at least `summary` or `summary_large_image`).
+- [ ] With i18n, `hreflang="x-default"` points to the default-locale version (e.g. `/en/x` -> `/x`), not to the current page's canonical.
 
 ## Accessibility
 
