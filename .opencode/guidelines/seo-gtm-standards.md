@@ -12,8 +12,12 @@ Practical checklist the 03-seo-auditor can verify line by line on any generated 
 ## Images
 
 - [ ] Every `<img>` has a descriptive `alt` attribute (or `alt=""` for decorative images).
-- [ ] Images use optimized formats (`.avif` / `.webp`) via `astro:assets`.
+- [ ] Images use optimized formats (`.avif` / `.webp`) via `astro:assets` (reusable `Img.astro`: `<picture>` with avif + webp, `srcset` and `sizes`); images live in `src/assets/img`, not `public/`.
 - [ ] All `<img>` tags declare explicit `width` and `height` to avoid CLS.
+- [ ] Original source images are at most 2560 px wide; no multi-MB originals in `dist/` (`dist/_astro` has no unreferenced originals).
+- [ ] Only the LCP image per page is `loading="eager"` + `fetchpriority="high"`; every other image is lazy (a logo in the header may be eager).
+- [ ] 0 `background-attachment: fixed` in the built CSS.
+- [ ] No large images as CSS backgrounds (`background: url()`) without optimization: use a positioned `<Img>` with `object-fit` instead.
 
 ## GTM / Analytics
 
@@ -48,7 +52,9 @@ Practical checklist the 03-seo-auditor can verify line by line on any generated 
 ## Performance & SSG
 
 - [ ] `output` is set to `"static"` in `astro.config`.
-- [ ] No render-blocking resources (CSS is inlined or non-blocking; JS is deferred): built HTML has 0 `<link rel="stylesheet">` (`build.inlineStylesheets: 'always'`).
+- [ ] A single external CSS stylesheet, hashed, cacheable and immutable (`build.inlineStylesheets: 'auto'`, `/_astro/*.css`): built HTML has exactly 1 `<link rel="stylesheet">` per page and no other render-blocking stylesheets; JS is deferred. Fonts are self-hosted.
+- [ ] Prefetch is active (`prefetch: { prefetchAll: true, defaultStrategy: 'hover' }` in `astro.config`).
+- [ ] The canonical URL (no trailing slash, `trailingSlash: 'never'`) is served directly with 200, no redirect, on the target hosting (verify with `curl -I`: `format: 'file'` on static hosts such as GitHub Pages, `'directory'` with the node adapter).
 - [ ] Fonts are self-hosted (woff2, subset latin, `src/assets/fonts`, `@font-face` with `font-display: swap`); NO external Google Fonts (0 `fonts.googleapis.com` / `fonts.gstatic.com` in the HTML). At most 2 critical fonts preloaded (`crossorigin`), and the preload paths exist in `dist/`. OFL license files kept.
 - [ ] `sitemap.xml` is generated (via `@astrojs/sitemap`).
 - [ ] `robots.txt` is generated and allows all crawlers by default.

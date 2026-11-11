@@ -17,10 +17,13 @@ This document defines the requirements that the versioned Astro template (config
 │   └── pagesAstro.ts         # Astro content collection schema for pages
 ├── src/
 │   ├── assets/
-│   │   └── fonts/            # Self-hosted woff2 (subset latin) + OFL-*.txt licenses
+│   │   ├── fonts/            # Self-hosted woff2 (subset latin) + OFL-*.txt licenses
+│   │   └── img/              # Images optimized by astro:assets (max 2560 px wide)
 │   ├── components/
-│   │   └── seo/
-│   │       └── SEO.astro     # INMUTABLE: unified SEO component (no MetaTags.astro)
+│   │   ├── seo/
+│   │   │   └── SEO.astro     # INMUTABLE: unified SEO component (no MetaTags.astro)
+│   │   └── ui/
+│   │       └── Img.astro     # Responsive image (getImage → <picture> avif+webp)
 │   ├── layouts/
 │   │   └── BaseLayout.astro  # Base layout with SEO, skip-link, header, footer
 │   ├── pages/
@@ -28,14 +31,17 @@ This document defines the requirements that the versioned Astro template (config
 │   ├── data/
 │   │   └── site.ts           # Site data with env var fallbacks
 │   ├── lib/
+│   │   ├── images.ts         # Resolves '/img/x.avif' → ImageMetadata in src/assets/img
 │   │   └── seo.ts            # JSON-LD builders (Organization, WebSite; LocalBusiness opt-in)
 │   └── styles/
 │       ├── base.css           # Global styles
 │       └── tokens.css         # Tailwind v4 theme tokens
-├── public/
+├── public/                   # Only what is not optimized: favicon, logo (JSON-LD), og image, robots
 │   ├── favicon.svg
+│   ├── logo.png
 │   ├── img/og-default.jpg    # Default OG image: JPG 1200x630, < 200 kB
 │   └── robots.txt
+├── .github/workflows/        # (if present) GitHub Pages deploy with build cache
 └── .env.example              # Template env vars documented
 ```
 
@@ -153,9 +159,15 @@ The template MUST support the dual-file pattern:
 
 Required dependencies: `@keystatic/core`, `@keystatic/astro`, `react`, `react-dom`.
 
-## Dummy assets
+## Images
 
-The builder will populate `src/assets/dummy/` with placeholder images during project generation. The template does not need to ship these — the Builder creates them from the spec.
+- Content and design images live in `src/assets/img/` (max 2560 px wide). `public/` keeps only `favicon.svg`, `logo.png` (JSON-LD) and `img/og-default.jpg`.
+- `src/components/ui/Img.astro` is the only way to render them: `getImage()` → `<picture>` with avif + webp, `srcset` (480/768/1024/1440/1920, capped at the original width), `sizes` prop (default `100vw`), explicit `width`/`height`, `decoding="async"`. Accepts `ImageMetadata` or a `'/img/x.avif'` path resolved by `src/lib/images.ts` (`import.meta.glob`); falls back to a plain `<img>` for external/public URLs. The ImageMetadata `clone` is used so Astro does not keep unoptimized originals.
+- Loading: `priority` prop (eager + `fetchpriority="high"`) only for the LCP image of each page; everything else lazy. `HeroSection` uses it for its background image.
+- Section/hero backgrounds are an absolutely positioned `<Img class>` with `object-fit: cover`. NO CSS `background: url()` for large images and NO `background-attachment: fixed`.
+- Keystatic image fields: `fields.image({ directory: 'src/assets/img', publicPath: <relative path from the JSON to src/assets/img> })` and, in the Astro schema, `({ image }) => z.object({ src: image() })`. See the `keystatic-astro` skill.
+- The template ships no dummy photos; the builder adds the demo images to `src/assets/img`.
+- An `astro:build:done` integration prunes unreferenced originals from `dist/_astro` (Astro 5 workaround).
 
 ## Build configuration
 
@@ -163,7 +175,12 @@ The builder will populate `src/assets/dummy/` with placeholder images during pro
 - Sitemap via `@astrojs/sitemap` (generated from pages)
 - `robots.txt` in `public/` allowing all crawlers, excluding `/keystatic/`
 - `trailingSlash: 'never'`
-- `build.inlineStylesheets: 'always'` (commented): inlines all CSS to avoid render-blocking `<link rel="stylesheet">`; measure HTML weight after build
+- `build.inlineStylesheets: 'auto'`: ONE external hashed stylesheet (`/_astro/*.css`), cacheable and immutable, instead of repeating CSS in every HTML. Not `'always'`. With `vite.build.assetsInlineLimit: 8192` the small page-specific CSS is inlined so each page loads exactly one external sheet.
+- `prefetch: { prefetchAll: true, defaultStrategy: 'hover' }`
+- `build.format` per target: `'file'` (`ruta.html`) for the static target (GitHub Pages serves `/ruta` with 200, no 301); `'directory'` for the `node` target (the `@astrojs/node` static handler does not resolve `ruta.html`). A template without a target selector uses the default `'directory'`.
+- With `'file'` + i18n: an `astro:build:done` integration copies `<locale>.html` → `<locale>/index.html` so `/en` and `/en/` always serve content (not needed with `'directory'`).
+- Integration pruning unreferenced image originals from `dist/_astro` (comment: Astro 5 patch).
+- CI (GitHub Pages workflow, if any): `actions/cache` of `node_modules/.astro` keyed by `hashFiles('src/assets/**', 'package-lock.json')` (image optimization is the slowest build step).
 - i18n routing configurable via `PUBLIC_I18N_LOCALES` env var
 - `base` and `site` configurable for GitHub Pages deployment
 
@@ -176,7 +193,9 @@ Before publishing a new version of the template repo, verify:
 - [ ] `hreflang="x-default"` points to the default-locale version of the page
 - [ ] `BaseLayout.astro` uses `SEO.astro`; `MetaTags.astro` does not exist in the template (no unused duplicates)
 - [ ] Fonts self-hosted in `src/assets/fonts` with `@font-face` (`font-display: swap`) and `?url` preload (max 2); OFL licenses kept; 0 `fonts.googleapis.com`/`fonts.gstatic.com` in built HTML
-- [ ] `astro.config.mjs` has `build.inlineStylesheets: 'always'` (built HTML: 0 `<link rel="stylesheet">`)
+- [ ] `astro.config.mjs` has `build.inlineStylesheets: 'auto'` (built HTML: exactly 1 external hashed `<link rel="stylesheet">`), `prefetch` (hover) and `build.format` per target (or default `'directory'` without a selector)
+- [ ] `Img.astro` + `src/lib/images.ts` + `src/assets/img/` exist; built HTML images have `srcset`/`sizes` (avif + webp), only the LCP image is eager + `fetchpriority="high"`, 0 `background-attachment: fixed`, no unreferenced originals in `dist/_astro`
+- [ ] Workflow (if any) caches `node_modules/.astro`; README documents images (max 2560 px, `Img`, `sizes`), performance and build cache
 - [ ] `public/img/og-default.jpg` exists (JPG 1200x630, < 200 kB) and is the default og:image (absolute URL) with `og:image:width/height/type`; never AVIF/WebP
 - [ ] No leftover "Astro Template" (og:site_name, header, JSON-LD) or filler data (`123 Main Street`, fake hours) in the built HTML
 - [ ] `<html lang>` is dynamic from `siteLanguage` or prop

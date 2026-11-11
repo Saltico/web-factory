@@ -256,6 +256,26 @@ Astro: [Custom build-time loaders](https://docs.astro.build/en/guides/content-co
 
 Astro: [Images in content collections](https://docs.astro.build/en/guides/images/#images-in-content-collections) · Keystatic: [Astro images recipe](https://keystatic.com/docs/recipes/astro-images#content-component-images)
 
+### Campos de imagen
+
+Para imágenes editables desde el panel que Astro debe optimizar (avif/webp responsive):
+
+```ts
+// {name}Keystatic.ts
+src: fields.image({
+  label: 'Imagen',
+  directory: 'src/assets/img',
+  // Relativo desde el JSON/MDX de la colección hasta src/assets/img
+  // (ej. src/content/pages/ruta/es.json → '../../../assets/img/')
+  publicPath: '../../../assets/img/',
+}),
+
+// {name}Astro.ts: image() convierte la ruta relativa en ImageMetadata
+schema: ({ image }) => z.object({ src: image(), alt: z.string() }),
+```
+
+Renderiza con `<Img src={data.src} />` (`getImage` → `<picture>`). Con storage `cloud`/`github`, cada subida desde el panel es un commit y requiere un rebuild para publicarse; avisa al cliente. El `og:image` por defecto NO sigue este patrón (JPG en `public/`).
+
 ## Checklist: add a new local collection
 
 1. Create `{name}Keystatic.ts` — export `basePath`, enums, `keystatic{Name}Config`
