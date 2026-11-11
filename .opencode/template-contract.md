@@ -71,12 +71,24 @@ The base layout MUST:
 - Include `SEO.astro` in `<head>` (not `MetaTags.astro` directly)
 - Include GTM snippet when `PUBLIC_GTM_ID` env var is present (in `<head>`, exactly once)
 - Include GA4 snippet when `PUBLIC_GA4_ID` env var is present AND `PUBLIC_GTM_ID` is absent (in `<head>`, exactly once). GTM has priority: if `PUBLIC_GTM_ID` exists, direct GA4 is not injected; direct GA4 only without GTM
-- Include Consent Mode defaults before analytics scripts
+- Include Consent Mode v2 defaults inline in `<head>`, before GTM/GA4, ONLY when `PUBLIC_GTM_ID` or `PUBLIC_GA4_ID` is set. This is the single place the `default` lives (see Consent banner)
 - Inject `Organization` and `WebSite` JSON-LD on every page via seo.ts
 - Inject `LocalBusiness` JSON-LD when contact data is available
 - Load contact data from env vars (`PUBLIC_CONTACT_EMAIL`, `PUBLIC_CONTACT_PHONE`, `PUBLIC_MAPS_EMBED_URL`) with fallbacks
 - Preload critical fonts if self-hosted
 - Include anti-FOUC theme script for dark mode
+
+## Consent banner (ConsentBanner.astro)
+
+Located at `src/components/analytics/ConsentBanner.astro`. Contract:
+- Rendered by `BaseLayout.astro` only when `PUBLIC_GTM_ID` or `PUBLIC_GA4_ID` is set. With no IDs: no banner, no consent default, no preferences button.
+- NO dedicated cookies page and NO link to one. The banner itself explains briefly what is stored (analytics cookies, e.g. Google Analytics via GTM), why (aggregate visit measurement, site improvement), that ads are not used unless the project says so, and that declining does not affect browsing.
+- Props (Spanish neutral defaults): `title?`, `message`, `accept`, `decline`, plus `statusAccepted`, `statusDeclined`, `closeLabel`, `grantAds` (default `false`).
+- Consent Mode v2, 4 signals: `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`. All `denied` by default. Accept grants `analytics_storage`; ad signals stay `denied` unless `grantAds` is true. Decline/changing from accepted to declined issues an `update` to `denied`.
+- The `default` lives ONLY in the inline `<head>` script of `BaseLayout.astro` (before GTM/GA4). The component only reads the stored preference (`localStorage['consent-preference']`) and issues `update`.
+- Reopening: any element with `data-consent-open` and `window.openConsentPreferences()`. On reopen the banner shows the current choice and lets the user change it; focus moves to the first button; Escape/close button dismisses it.
+- `Footer.astro` renders a "Preferencias de cookies" `<button type="button" data-consent-open>` (props `showConsentPreferences`, `consentPreferencesLabel`), only when analytics is configured.
+- Accessibility: `role="dialog"` with label, `aria-live`, keyboard operable, safe when the banner is absent.
 
 ## Feature flags (dark mode + i18n)
 
@@ -163,7 +175,11 @@ Before publishing a new version of the template repo, verify:
 - [ ] Contact data reads from `PUBLIC_CONTACT_*` env vars
 - [ ] GTM snippet conditional on `PUBLIC_GTM_ID`
 - [ ] GA4 snippet conditional on `PUBLIC_GA4_ID` and only when `PUBLIC_GTM_ID` is absent (GTM has priority: if `PUBLIC_GTM_ID` exists, no direct GA4; direct GA4 only without GTM)
-- [ ] Consent Mode defaults before analytics
+- [ ] Consent Mode defaults (4 signals denied) inline in `<head>` before analytics, only when GTM/GA4 is configured
+- [ ] `ConsentBanner.astro` renders only with `PUBLIC_GTM_ID`/`PUBLIC_GA4_ID`; no cookies page and no link to one
+- [ ] Consent `default` exists ONLY in `BaseLayout` head (not duplicated in the component)
+- [ ] Banner exposes `data-consent-open` and `window.openConsentPreferences()`; footer has the "Preferencias de cookies" button only with analytics
+- [ ] Ad signals stay `denied` on accept unless `grantAds` is set
 - [ ] `npm run build` succeeds with zero errors
 - [ ] Sitemap is generated
 - [ ] `robots.txt` exists and excludes `/keystatic/`

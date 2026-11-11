@@ -21,6 +21,11 @@ Practical checklist the 03-seo-auditor can verify line by line on any generated 
 - [ ] GTM snippet is injected exactly once in `<head>` (no duplicates).
 - [ ] No duplicate analytics scripts (GTM + GA4 should not both fire the same pageview unless intended).
 - [ ] GTM has priority: if `PUBLIC_GTM_ID` is set, the built HTML has NO direct `gtag/js` snippet (never GTM and direct gtag at once); direct GA4 only when there is no GTM.
+- [ ] Consent banner is rendered only when GTM or GA4 is configured (no IDs: 0 banner, 0 consent default, 0 preferences button).
+- [ ] Banner text explains what is stored and what for (analytics, aggregate measurement), not used for ads unless stated, and that declining does not affect browsing.
+- [ ] Banner does not link to non-existent pages (no `/cookies` link without a real page).
+- [ ] Consent `default` is inline in `<head>`, before GTM/GA4, with the 4 signals (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`) denied, and appears once.
+- [ ] A visible way to reopen and change consent exists (footer "Preferencias de cookies" button, `data-consent-open`), and changing to declined sends an update to `denied`.
 
 ## Canonical & Open Graph
 
