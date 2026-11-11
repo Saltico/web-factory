@@ -33,6 +33,8 @@ Practical checklist the 03-seo-auditor can verify line by line on any generated 
 - [ ] `og:title` is present on every page.
 - [ ] `og:description` is present on every page.
 - [ ] `og:image` is present on every page (falls back to `seo.defaultImage`).
+- [ ] The default `og:image` is JPG or PNG, 1200x630, absolute URL, with `og:image:width`, `og:image:height` and `og:image:type`. NEVER AVIF/WebP as the default og:image (many scrapers do not support them).
+- [ ] No leftover template values in meta/JSON-LD (e.g. `og:site_name` "Astro Template"): site name comes from project config/env.
 - [ ] `twitter:card` meta tag is set (at least `summary` or `summary_large_image`).
 - [ ] With i18n, `hreflang="x-default"` points to the default-locale version (e.g. `/en/x` -> `/x`), not to the current page's canonical.
 
@@ -46,12 +48,14 @@ Practical checklist the 03-seo-auditor can verify line by line on any generated 
 ## Performance & SSG
 
 - [ ] `output` is set to `"static"` in `astro.config`.
-- [ ] No render-blocking resources (CSS is inlined or preloaded; JS is deferred).
+- [ ] No render-blocking resources (CSS is inlined or non-blocking; JS is deferred): built HTML has 0 `<link rel="stylesheet">` (`build.inlineStylesheets: 'always'`).
+- [ ] Fonts are self-hosted (woff2, subset latin, `src/assets/fonts`, `@font-face` with `font-display: swap`); NO external Google Fonts (0 `fonts.googleapis.com` / `fonts.gstatic.com` in the HTML). At most 2 critical fonts preloaded (`crossorigin`), and the preload paths exist in `dist/`. OFL license files kept.
 - [ ] `sitemap.xml` is generated (via `@astrojs/sitemap`).
 - [ ] `robots.txt` is generated and allows all crawlers by default.
 
 ## Structured Data
 
 - [ ] `Organization` JSON-LD is present when `brand.name` is defined.
-- [ ] `LocalBusiness` JSON-LD is present when `site.domain` and at least one `site.social` entry exist.
+- [ ] `LocalBusiness` JSON-LD is required ONLY when the business has a physical location / in-person service, built with real data (address, hours, phone). Online-only businesses use `Organization` only. For events use `Organization` + `SportsEvent`/`Event`.
+- [ ] NEVER placeholder data in JSON-LD (no `123 Main Street`, fake hours, empty `geo`, invented `priceRange`): omit the schema or field instead.
 - [ ] JSON-LD is injected in `<head>`, not in `<body>`.

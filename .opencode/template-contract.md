@@ -16,9 +16,11 @@ This document defines the requirements that the versioned Astro template (config
 │   ├── pagesKeystatic.ts     # Keystatic schema for pages
 │   └── pagesAstro.ts         # Astro content collection schema for pages
 ├── src/
+│   ├── assets/
+│   │   └── fonts/            # Self-hosted woff2 (subset latin) + OFL-*.txt licenses
 │   ├── components/
 │   │   └── seo/
-│   │       └── SEO.astro     # INMUTABLE: unified SEO component
+│   │       └── SEO.astro     # INMUTABLE: unified SEO component (no MetaTags.astro)
 │   ├── layouts/
 │   │   └── BaseLayout.astro  # Base layout with SEO, skip-link, header, footer
 │   ├── pages/
@@ -26,12 +28,13 @@ This document defines the requirements that the versioned Astro template (config
 │   ├── data/
 │   │   └── site.ts           # Site data with env var fallbacks
 │   ├── lib/
-│   │   └── seo.ts            # JSON-LD builders (Organization, WebSite, LocalBusiness)
+│   │   └── seo.ts            # JSON-LD builders (Organization, WebSite; LocalBusiness opt-in)
 │   └── styles/
 │       ├── base.css           # Global styles
 │       └── tokens.css         # Tailwind v4 theme tokens
 ├── public/
 │   ├── favicon.svg
+│   ├── img/og-default.jpg    # Default OG image: JPG 1200x630, < 200 kB
 │   └── robots.txt
 └── .env.example              # Template env vars documented
 ```
@@ -45,7 +48,7 @@ The agents must NEVER alter `SEO.astro`. It accepts the following props:
 | `title` | string | yes | Page title |
 | `description` | string | yes | Meta description |
 | `canonical` | string | yes | Canonical URL (built from `site.domain` + route) |
-| `ogImage` | string | no | OG image URL (falls back to `/og-default.jpg`) |
+| `ogImage` | string | no | OG image URL (falls back to `/img/og-default.jpg`, JPG 1200x630; never AVIF/WebP) |
 | `ogType` | string | no | OG type (default: `website`) |
 | `twitterCard` | string | no | Twitter card type (default: `summary_large_image`) |
 | `hreflang` | Record<string, string> | no | Hreflang map for i18n |
@@ -73,9 +76,10 @@ The base layout MUST:
 - Include GA4 snippet when `PUBLIC_GA4_ID` env var is present AND `PUBLIC_GTM_ID` is absent (in `<head>`, exactly once). GTM has priority: if `PUBLIC_GTM_ID` exists, direct GA4 is not injected; direct GA4 only without GTM
 - Include Consent Mode v2 defaults inline in `<head>`, before GTM/GA4, ONLY when `PUBLIC_GTM_ID` or `PUBLIC_GA4_ID` is set. This is the single place the `default` lives (see Consent banner)
 - Inject `Organization` and `WebSite` JSON-LD on every page via seo.ts
-- Inject `LocalBusiness` JSON-LD when contact data is available
+- Do NOT inject `LocalBusiness` by default (opt-in, only for businesses with a physical location, with real data)
 - Load contact data from env vars (`PUBLIC_CONTACT_EMAIL`, `PUBLIC_CONTACT_PHONE`, `PUBLIC_MAPS_EMBED_URL`) with fallbacks
-- Preload critical fonts if self-hosted
+- Default `ogImage` = absolute `/img/og-default.jpg`; when the default is used, emit `og:image:width` (1200), `og:image:height` (630) and `og:image:type` (`image/jpeg`)
+- Fonts self-hosted in `src/assets/fonts` (woff2, subset latin, only the weights the CSS uses), declared with `@font-face` + `font-display: swap` (relative paths, no `public/`), and preloaded via `?url` import (`crossorigin`, max 2 critical fonts). NO Google Fonts or other external font origin. Keep OFL license files
 - Include anti-FOUC theme script for dark mode
 
 ## Consent banner (ConsentBanner.astro)
@@ -124,9 +128,11 @@ The template MUST provide these schema builders in `src/lib/seo.ts`:
 |--------|---------------|-----------------|
 | `Organization` | Always (when `brand.name` exists) | name, url, logo, contactPoint |
 | `WebSite` | Always | name, url |
-| `LocalBusiness` | When contact data available | name, url, telephone, email, address, openingHours |
+| `LocalBusiness` | Opt-in, only for businesses with a physical location / in-person service, with REAL data; never by default | name, url, address (builder returns `null` without real name/address; no placeholder defaults) |
 | `BreadcrumbList` | When breadcrumbs provided | itemListElement[] |
 | `Article` / `BlogPosting` | For blog posts | headline, description, url, datePublished, author |
+
+Rules: no filler data in any builder (no `123 Main Street`, `Mo-Fr 09:00-18:00`, empty `geo`, invented `priceRange`). Events use `Organization` + `SportsEvent`/`Event`; online-only businesses use `Organization`. The site name (`og:site_name`, JSON-LD, header) comes from config/env (`PUBLIC_SITE_NAME`), never a hardcoded template name.
 
 ## Contact form
 
@@ -157,6 +163,7 @@ The builder will populate `src/assets/dummy/` with placeholder images during pro
 - Sitemap via `@astrojs/sitemap` (generated from pages)
 - `robots.txt` in `public/` allowing all crawlers, excluding `/keystatic/`
 - `trailingSlash: 'never'`
+- `build.inlineStylesheets: 'always'` (commented): inlines all CSS to avoid render-blocking `<link rel="stylesheet">`; measure HTML weight after build
 - i18n routing configurable via `PUBLIC_I18N_LOCALES` env var
 - `base` and `site` configurable for GitHub Pages deployment
 
@@ -167,7 +174,11 @@ Before publishing a new version of the template repo, verify:
 - [ ] All required files exist (see structure above)
 - [ ] `SEO.astro` accepts the documented props and is immutable
 - [ ] `hreflang="x-default"` points to the default-locale version of the page
-- [ ] `BaseLayout.astro` uses `SEO.astro` (not `MetaTags.astro` directly)
+- [ ] `BaseLayout.astro` uses `SEO.astro`; `MetaTags.astro` does not exist in the template (no unused duplicates)
+- [ ] Fonts self-hosted in `src/assets/fonts` with `@font-face` (`font-display: swap`) and `?url` preload (max 2); OFL licenses kept; 0 `fonts.googleapis.com`/`fonts.gstatic.com` in built HTML
+- [ ] `astro.config.mjs` has `build.inlineStylesheets: 'always'` (built HTML: 0 `<link rel="stylesheet">`)
+- [ ] `public/img/og-default.jpg` exists (JPG 1200x630, < 200 kB) and is the default og:image (absolute URL) with `og:image:width/height/type`; never AVIF/WebP
+- [ ] No leftover "Astro Template" (og:site_name, header, JSON-LD) or filler data (`123 Main Street`, fake hours) in the built HTML
 - [ ] `<html lang>` is dynamic from `siteLanguage` or prop
 - [ ] Dark mode toggle (`ThemeToggle.astro`) is isolated and removable
 - [ ] Language switcher (`LanguageSwitcher.astro`) is isolated and removable
@@ -184,7 +195,7 @@ Before publishing a new version of the template repo, verify:
 - [ ] Sitemap is generated
 - [ ] `robots.txt` exists and excludes `/keystatic/`
 - [ ] `favicon.svg` exists in `public/`
-- [ ] JSON-LD schemas: Organization, WebSite, LocalBusiness available in `seo.ts`
+- [ ] JSON-LD schemas: Organization, WebSite available in `seo.ts`; `localBusinessSchema` is opt-in, has no placeholder defaults, is not injected by default and returns `null` without real data
 - [ ] Skip-to-content link is the first focusable element in `<body>`
 - [ ] Keystatic deps in `package.json`
 - [ ] `keystatic.config.ts` uses `defineConfig` API
