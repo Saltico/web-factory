@@ -1,6 +1,6 @@
 ---
-description: Demo de prospección (sin interacción). Genera y valida site-spec.json a partir de un lead.json y su perfil de rubro. NO aprueba el spec.
-argument-hint: <ruta-absoluta-a-lead.json>
+description: Demo de prospección (sin interacción). Genera y valida site-spec.json a partir de un brief (datos del negocio + perfil) armado por Prospector o el operador. NO aprueba el spec.
+argument-hint: <ruta-absoluta-a-brief.json>
 ---
 
 # Spec de prospección: $ARGUMENTS
@@ -11,13 +11,13 @@ Flujo **sin interacción**: corre en modo headless desde Prospector o la termina
 Ejecuta cada script como un comando simple que empieza con `node` y usa rutas absolutas: sin `cd`, sin `&&`, sin `cp` ni `mkdir`. Así coincide con los permisos del modo headless.
 
 ## 1. Validar entrada
-Ejecuta: `node <harness-root>/harness/scripts/validate-lead.mjs $ARGUMENTS`
-- Si sale con error: DETENTE y reporta los errores. No se genera demo sin lead válido ni sin perfil de rubro.
-- Del JSON impreso toma `rubroProfile` (perfil) y `projectDir` (carpeta del proyecto, `LEADS_DIR/<slug>`).
+Ejecuta: `node <harness-root>/harness/scripts/validate-brief.mjs $ARGUMENTS`
+- Si sale con error: DETENTE y reporta los errores. No se genera demo sin un brief válido. El harness no guarda perfiles: si falta el perfil, lo debe corregir quien armó el brief.
+- Del JSON impreso toma `projectDir` (carpeta del proyecto, `LEADS_DIR/<slug>`) y `profile` (`id` y `version`). Incluye las `warnings` en tu respuesta final.
 - Si `projectDir` ya existe y no está vacío: DETENTE y repórtalo (no sobrescribas demos existentes).
 
 ## 2. Delegar a `01-architect` en **modo prospección**
-Pásale rutas absolutas de: harness, `lead.json`, perfil de rubro y `projectDir`. Debe:
+Pásale rutas absolutas de: harness, `brief.json` y `projectDir`. Debe:
 1. Clonar la plantilla (el script crea `projectDir`): `node <harness-root>/harness/scripts/clone-template.mjs <projectDir>`. **Si el clon falla, DETENTE**: no generes el spec y escribe `lead-spec.out.json` con `{ "ok": false, "error": "<mensaje>" }` en el directorio padre de `projectDir` como `<slug>.lead-spec.out.json`. Sin plantilla no hay demo.
 2. Generar `site-spec.json` siguiendo la sección **"Modo prospección"** de su prompt.
 3. Validar con `validate-spec.mjs` hasta que pase.

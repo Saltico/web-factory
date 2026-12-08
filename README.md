@@ -55,7 +55,7 @@ Workspace del harness Astro Web Factory. Genera sitios web estáticos Astro para
 - `node harness/scripts/validate-spec.mjs <spec.json>` — valida el spec contra el schema
 - `npm test` (en `harness/`) — tests de fixtures
 
-`harness/` guarda las herramientas del pipeline (scripts, schemas, perfiles de rubro, guidelines, config de plantilla). Las skills viven en `.claude/skills/`.
+`harness/` guarda las herramientas del pipeline (scripts, schemas, guidelines, config de plantilla). Las skills viven en `.claude/skills/`.
 
 ## Convenciones clave
 

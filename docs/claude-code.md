@@ -3,7 +3,8 @@
 Desde la rama `claude-code` el harness corre **solo en Claude Code**. OpenCode quedó deprecado: se eliminaron sus agentes, comandos y `opencode.json`, y la antigua carpeta `.opencode/` se reorganizó así:
 
 - Skills → `.claude/skills/` (descubrimiento nativo de Claude Code).
-- Scripts, schemas, perfiles de rubro, guidelines, config de plantilla y dependencias de Node → `harness/`.
+- Scripts, schemas, guidelines, config de plantilla y dependencias de Node → `harness/`.
+- Perfiles de rubro → Prospector (el harness solo define el contrato `brief.schema.json`).
 
 La versión dual sigue en el historial de git anterior a ese cambio.
 
@@ -16,7 +17,7 @@ La versión dual sigue en el historial de git anterior a ese cambio.
 | MCP Hostinger | `.mcp.json` (autorizar con `/mcp`) |
 | Reglas | `CLAUDE.md` → importa `AGENTS.md` |
 | Skills | `.claude/skills/` (`astro`, `impeccable`, `keystatic-astro`, `grill-me`) |
-| Herramientas | `harness/scripts/`, `harness/schemas/`, `harness/rubros/`, `harness/guidelines/`, `harness/config/template.json`, `harness/template-contract.md` (dependencias: `cd harness && npm install`) |
+| Herramientas | `harness/scripts/`, `harness/schemas/`, `harness/guidelines/`, `harness/config/template.json`, `harness/template-contract.md` (dependencias: `cd harness && npm install`) |
 
 ## Particularidades
 
@@ -28,10 +29,13 @@ La versión dual sigue en el historial de git anterior a ese cambio.
 
 ## Flujo de prospección (headless)
 
-`/lead-spec` y `/lead-build` están pensados para correr sin interacción (`claude -p`), desde Prospector o la terminal:
+`/lead-spec` y `/lead-build` están pensados para correr sin interacción (`claude -p`), desde Prospector o la terminal.
+
+El harness no conoce rubros: `/lead-spec` recibe un **brief** (`harness/schemas/brief.schema.json`) con los datos del negocio, una copia del perfil de diseño y contenido, y opcionalmente las paletas y tipografías a evitar (preferencia suave: solo desempata; los colores propios del negocio siempre ganan). Lo arma Prospector (`prospector/scripts/build-brief.mjs`) a partir del lead y de sus perfiles de rubro. Para revisar un perfil contra el contrato: `node harness/scripts/validate-brief.mjs --profile <perfil.json>`.
+
 
 ```powershell
-claude -p "/lead-spec D:/ruta/lead.json" --output-format json --allowedTools Read Write Edit Glob Grep Agent "Bash(node:*)" "Bash(git clone:*)" "Bash(mkdir:*)" "Bash(ls:*)"
+claude -p "/lead-spec D:/ruta/<slug>.brief.json" --output-format json --allowedTools Read Write Edit Glob Grep Agent "Bash(node:*)" "Bash(git clone:*)" "Bash(mkdir:*)" "Bash(ls:*)"
 ```
 
 - Ejecútalo desde **PowerShell**. En Git Bash, MSYS convierte `/lead-spec` en una ruta de Windows; si no hay más remedio, antepone `MSYS_NO_PATHCONV=1`.

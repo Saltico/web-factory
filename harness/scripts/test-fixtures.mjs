@@ -32,10 +32,10 @@ runTest('Valid fixture', 'sample-valid.json', true);
 runTest('Invalid fixture', 'sample-invalid.json', false);
 runTest('Prospect demo spec', 'sample-prospect-valid.json', true);
 
-const validateLeadScript = resolve(__dirname, 'validate-lead.mjs');
+const validateBriefScript = resolve(__dirname, 'validate-brief.mjs');
 
 function runScript(name, args, expectOk) {
-  const result = spawnSync('node', [validateLeadScript, ...args], { encoding: 'utf-8' });
+  const result = spawnSync('node', [validateBriefScript, ...args], { encoding: 'utf-8' });
   const ok = result.status === 0;
   if (ok === expectOk) {
     console.log(`✅ ${name} — ${expectOk ? 'ok (expected)' : 'rejected (expected)'}`);
@@ -47,9 +47,10 @@ function runScript(name, args, expectOk) {
   }
 }
 
-runScript('Rubro profiles', ['--rubros'], true);
-runScript('Lead barbería', [resolve(fixturesDir, 'lead-barberia.json')], true);
-runScript('Lead sin perfil de rubro', [resolve(fixturesDir, 'lead-sin-perfil.json')], false);
+runScript('Brief barbería', [resolve(fixturesDir, 'brief-barberia.json')], true);
+runScript('Brief inválido', [resolve(fixturesDir, 'brief-invalid.json')], false);
+runScript('Perfil solo (--profile)', ['--profile', resolve(fixturesDir, 'brief-barberia.json')], true);
+runScript('Perfil inválido (--profile)', ['--profile', resolve(fixturesDir, 'brief-invalid.json')], false);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 

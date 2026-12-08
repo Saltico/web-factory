@@ -1,0 +1,492 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "brief.schema.json",
+  "title": "Demo Brief",
+  "description": "Entrada de /lead-spec: todo lo necesario para generar el spec de una demo sin entrevista. Lo arma quien lo invoca (Prospector u operador): datos del negocio + copia del perfil + preferencias de variedad. El harness no conoce rubros ni guarda perfiles; solo define este contrato y lo valida.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "briefVersion",
+    "slug",
+    "business",
+    "profile"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "briefVersion": {
+      "const": 1
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Carpeta del proyecto en LEADS_DIR y nombre del repo de la demo."
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generator": {
+      "type": "string",
+      "description": "Quién armó el brief (ej. 'prospector', 'manual')."
+    },
+    "business": {
+      "$ref": "#/definitions/business"
+    },
+    "profile": {
+      "$ref": "#/definitions/profile"
+    },
+    "avoid": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Preferencia suave para variar entre demos cercanas: ids de paletas y tipografías del perfil usados hace poco en demos del mismo rubro y comuna. Solo desempata entre opciones que calzan igual de bien; los colores propios del negocio (notas) y el mejor calce siempre ganan. Compara ids, no colores: no rechaza paletas por parecido. Solo existe en demos de prospección (/lead-spec); en /new-client y /migrate la marca la define el cliente.",
+      "properties": {
+        "paletas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tipografias": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "business": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Datos públicos del negocio (Places API, OSM o carga manual) más las notas del operador. Nunca texto de reseñas, logos ni fotos de terceros.",
+      "required": [
+        "name",
+        "comuna",
+        "source"
+      ],
+      "properties": {
+        "leadId": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "Id del lead en Prospector."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "comuna": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^\\+[1-9][0-9]{7,14}$",
+          "description": "E.164."
+        },
+        "phoneIsMobile": {
+          "type": "boolean",
+          "description": "True si el teléfono acepta WhatsApp (en Chile: +569…)."
+        },
+        "placeId": {
+          "type": "string"
+        },
+        "placeTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lat",
+            "lng"
+          ],
+          "properties": {
+            "lat": {
+              "type": "number"
+            },
+            "lng": {
+              "type": "number"
+            }
+          }
+        },
+        "mapsEmbedUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL de iframe ya armada por el worker (Maps Embed API). Si no viene, la demo no muestra mapa."
+        },
+        "openingHours": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Líneas legibles, ej. 'lunes: 10:00–20:00'."
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "reviewsCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "social": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "instagram": {
+              "type": "string",
+              "format": "uri"
+            },
+            "facebook": {
+              "type": "string",
+              "format": "uri"
+            },
+            "tiktok": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notas del operador (lo que vio en su Instagram o Maps). Tienen prioridad sobre el perfil."
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "places",
+                "osm",
+                "manual",
+                "fixture"
+              ]
+            },
+            "fetchedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Perfil de diseño y contenido para este tipo de negocio. Lo mantiene quien genera el brief (Prospector) y viaja copiado en cada brief; el harness no guarda perfiles. El architect solo elige y combina dentro de estos límites.",
+      "required": [
+        "id",
+        "version",
+        "label",
+        "pages",
+        "serviciosComunes",
+        "paletas",
+        "tipografias",
+        "tono",
+        "ctas",
+        "seo",
+        "prohibido",
+        "defaults"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Identificador del perfil (ej. 'barberia'). Se copia a site-spec meta.rubro."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Versión del perfil al generar el brief (ej. '2026-12-08' o '1.2.0'), para saber con qué perfil se hizo cada demo."
+        },
+        "label": {
+          "type": "string",
+          "description": "Nombre legible del rubro."
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Páginas de la demo y sus secciones, en orden.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "route",
+              "sections"
+            ],
+            "properties": {
+              "route": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "sections": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "intent"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]+$"
+                    },
+                    "intent": {
+                      "type": "string",
+                      "description": "Qué debe lograr la sección y cómo redactarla."
+                    },
+                    "requires": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Campos de business que deben existir para incluir la sección (ej. openingHours, mapsEmbedUrl, phoneIsMobile). Si falta alguno, la sección se omite; nunca se rellena con datos inventados."
+                    },
+                    "minReviews": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Mínimo de reseñas en Google para mostrar la sección (solo secciones de confianza)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "serviciosComunes": {
+          "type": "array",
+          "minItems": 3,
+          "description": "Catálogo de servicios típicos. El architect elige 3–6 coherentes con nombre, tipos y notas; cada elección va a meta.assumptions.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nombre",
+              "descripcionBase"
+            ],
+            "properties": {
+              "nombre": {
+                "type": "string"
+              },
+              "descripcionBase": {
+                "type": "string",
+                "description": "Descripción genérica y verdadera para cualquier negocio del rubro; sin precios ni duraciones."
+              },
+              "señales": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Palabras en nombre, notas o placeTypes que sugieren este servicio (ej. 'navaja', 'clásica')."
+              }
+            }
+          }
+        },
+        "paletas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "descripcion",
+              "primary",
+              "secondary",
+              "accent",
+              "background",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "descripcion": {
+                "type": "string",
+                "description": "Carácter de la paleta y cuándo elegirla."
+              },
+              "primary": {
+                "$ref": "#/definitions/hex"
+              },
+              "secondary": {
+                "$ref": "#/definitions/hex"
+              },
+              "accent": {
+                "$ref": "#/definitions/hex"
+              },
+              "background": {
+                "$ref": "#/definitions/hex"
+              },
+              "text": {
+                "$ref": "#/definitions/hex"
+              },
+              "notas": {
+                "type": "string",
+                "description": "Restricciones de uso (ej. un color que solo sirve en texto grande por contraste)."
+              }
+            }
+          }
+        },
+        "tipografias": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "heading",
+              "body"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "heading": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "combinaCon": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Ids de paletas con las que funciona mejor."
+              }
+            }
+          }
+        },
+        "tono": {
+          "type": "string",
+          "description": "Voz y registro de los textos."
+        },
+        "ctas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "primary"
+          ],
+          "properties": {
+            "primary": {
+              "type": "string",
+              "description": "CTA principal cuando hay WhatsApp."
+            },
+            "primarySinWhatsapp": {
+              "type": "string",
+              "description": "CTA principal cuando solo hay teléfono fijo."
+            },
+            "secondary": {
+              "type": "string"
+            }
+          }
+        },
+        "seo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titlePattern",
+            "descriptionPattern",
+            "keywords"
+          ],
+          "properties": {
+            "titlePattern": {
+              "type": "string",
+              "description": "Variables: {name}, {comuna}, {servicios}."
+            },
+            "descriptionPattern": {
+              "type": "string"
+            },
+            "keywords": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "faqBase": {
+          "type": "array",
+          "description": "Preguntas frecuentes cuya respuesta se puede construir SOLO con datos reales de business. Si faltan los campos de 'requires', la pregunta se omite.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pregunta",
+              "respuestaPattern"
+            ],
+            "properties": {
+              "pregunta": {
+                "type": "string"
+              },
+              "respuestaPattern": {
+                "type": "string"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "prohibido": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Afirmaciones que nunca deben aparecer en una demo de este tipo de negocio (además de las reglas generales del architect)."
+        },
+        "imagery": {
+          "type": "string",
+          "description": "Guía para las fotos reales que el cliente entregará después (la demo usa las imágenes de la plantilla)."
+        },
+        "defaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dark_mode": {
+              "type": "boolean"
+            },
+            "i18n": {
+              "type": "boolean"
+            },
+            "has_contact_form": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    }
+  }
+}

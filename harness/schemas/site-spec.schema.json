@@ -52,7 +52,11 @@
         "rubro": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "Business category slug. In prospect demos it names the rubro profile used (harness/rubros/<rubro>.json)."
+          "description": "Business category slug. In prospect demos it is the id of the profile carried in the brief (brief.profile.id)."
+        },
+        "profileVersion": {
+          "type": "string",
+          "description": "Prospect demos: version of the profile carried in the brief (brief.profile.version), to trace which profile produced the demo."
         }
       }
     },
