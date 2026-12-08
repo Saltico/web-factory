@@ -16,8 +16,8 @@
     "impeccable": {
       "source": "pbakaus/impeccable",
       "sourceType": "github",
-      "skillPath": ".opencode/skills/impeccable/SKILL.md",
-      "computedHash": "a63ff9098acef3b4b914c1dcc5dcffdf7b6abe4d4b820df2efe74ab618447dec"
+      "skillPath": ".claude/skills/impeccable/SKILL.md",
+      "computedHash": "3b80d02b2881c7a33b81c446674dcb1c9789350ed56a481bbba800c0dcd89a79"
     },
     "keystatic-astro": {
       "source": "fixmyberlin/fixmyskills",
