@@ -39,6 +39,20 @@
           "type": "string",
           "format": "date-time",
           "description": "ISO-8601 timestamp when the user explicitly approved this spec. The Builder verifies this before starting work. Stamped by the Architect after the Orchestrator confirms the approval gate."
+        },
+        "prospectDemo": {
+          "type": "boolean",
+          "description": "True when the spec was generated without client interview by /lead-spec for a prospecting demo. The Builder then applies the prospect-demo rules: noindex everywhere, robots.txt Disallow all, no logos/photos/texts copied from third parties, and a discreet 'propuesta de diseño' ribbon."
+        },
+        "assumptions": {
+          "type": "array",
+          "description": "Every value the Architect inferred instead of receiving from the business (services, palette choice, tone, copy claims). Shown first in the approval view so a human can confirm or correct them. Must be emptied or confirmed with the client before production.",
+          "items": { "type": "string" }
+        },
+        "rubro": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Business category slug. In prospect demos it names the rubro profile used (harness/rubros/<rubro>.json)."
         }
       }
     },

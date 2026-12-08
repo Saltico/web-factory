@@ -30,6 +30,26 @@ console.log('Running fixture tests...\n');
 
 runTest('Valid fixture', 'sample-valid.json', true);
 runTest('Invalid fixture', 'sample-invalid.json', false);
+runTest('Prospect demo spec', 'sample-prospect-valid.json', true);
+
+const validateLeadScript = resolve(__dirname, 'validate-lead.mjs');
+
+function runScript(name, args, expectOk) {
+  const result = spawnSync('node', [validateLeadScript, ...args], { encoding: 'utf-8' });
+  const ok = result.status === 0;
+  if (ok === expectOk) {
+    console.log(`✅ ${name} — ${expectOk ? 'ok (expected)' : 'rejected (expected)'}`);
+    passed++;
+  } else {
+    console.error(`❌ ${name} — got ${ok ? 'ok' : 'rejected'}, expected ${expectOk ? 'ok' : 'rejected'}`);
+    console.error(result.stdout || result.stderr);
+    failed++;
+  }
+}
+
+runScript('Rubro profiles', ['--rubros'], true);
+runScript('Lead barbería', [resolve(fixturesDir, 'lead-barberia.json')], true);
+runScript('Lead sin perfil de rubro', [resolve(fixturesDir, 'lead-sin-perfil.json')], false);
 
 console.log(`\n${passed} passed, ${failed} failed`);
 

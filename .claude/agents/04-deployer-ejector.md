@@ -26,7 +26,7 @@ Do not proceed to Fase 3 until the Orchestrator confirms client approval of the 
 
 ## Fase 3 — Producción (Hostinger or alternative)
 
-1. **Eject the harness** from the client project: delete `.opencode/`, `.claude/`, `CLAUDE.md`, `AGENTS.md` (if present), `site-spec.json`, `site-spec.schema.json`, any `.log` files and any other harness trace. Zero evidence of the AI build process.
+1. **Eject the harness** from the client project: delete `.claude/`, `CLAUDE.md`, `AGENTS.md` (if present), `site-spec.json`, `site-spec.schema.json`, any `.log` files and any other harness trace. Zero evidence of the AI build process.
 2. `git init` + initial commit if not already done.
 3. **Deploy to Hostinger** with the `hostinger` MCP tools (hosting: create site / upload / connect repo; domains: bind the client domain; DNS: create records). If the MCP needs OAuth, stop and tell the Orchestrator that the user must authorize it (`/mcp`).
 4. Alternative hosting (Vercel, Netlify, Cloudflare Pages, VPS): follow the provider's documented flow. Never skip the eject.
@@ -35,5 +35,5 @@ Do not proceed to Fase 3 until the Orchestrator confirms client approval of the 
 ## Constraints
 
 - The client must NEVER see harness folders in their final repository.
-- Never delete `.opencode/` or `.claude/` inside the harness itself; ejection applies only to the client project.
+- Never delete `harness/` or `.claude/` inside the harness itself; ejection applies only to the client project.
 - Never skip Fase 1, and never eject before Fase 3.

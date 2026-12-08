@@ -24,8 +24,13 @@ try {
   process.exit(1);
 }
 
+// TEMPLATE_REPO permite clonar desde un mirror local (sin red, Docker, CI) sin tocar la config versionada.
+if (process.env.TEMPLATE_REPO && process.env.TEMPLATE_REPO.trim() !== '') {
+  config.repo = process.env.TEMPLATE_REPO.trim();
+}
+
 if (!config.repo || config.repo.trim() === '') {
-  console.error("Template repo not configured. Set 'repo' in .opencode/config/template.json (the versioned GitHub repo URL) and the branch to consume.");
+  console.error("Template repo not configured. Set 'repo' in harness/config/template.json (the versioned GitHub repo URL) and the branch to consume.");
   process.exit(1);
 }
 
@@ -68,14 +73,26 @@ args.push(config.repo, resolvedTarget);
 
 console.log(`Cloning template repo: ${config.repo} (branch: ${branch}) -> ${resolvedTarget}`);
 
-const result = spawnSync('git', args, { stdio: 'inherit' });
-
-if (result.status !== 0) {
-  console.error(`Error: git clone failed with exit code ${result.status}`);
+// Reintentos ante fallas de red transitorias (p. ej. DNS intermitente: "Could not resolve host").
+const MAX_ATTEMPTS = 4;
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+let result;
+for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+  result = spawnSync('git', args, { stdio: 'inherit' });
+  if (result.status === 0) break;
   if (existsSync(resolvedTarget)) {
-    console.log('Cleaning up partial clone...');
     rmSync(resolvedTarget, { recursive: true, force: true });
   }
+  if (attempt < MAX_ATTEMPTS) {
+    const waitMs = 2000 * attempt;
+    console.warn(`git clone failed (attempt ${attempt}/${MAX_ATTEMPTS}); retrying in ${waitMs / 1000}s...`);
+    sleep(waitMs);
+  }
+}
+
+if (result.status !== 0) {
+  console.error(`Error: git clone failed with exit code ${result.status} after ${MAX_ATTEMPTS} attempts.`);
+  console.error('If you are offline, set TEMPLATE_REPO to a local mirror of the template repo.');
   process.exit(result.status || 1);
 }
 

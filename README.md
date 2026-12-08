@@ -1,23 +1,23 @@
 # web-factory
 
-Workspace del harness Astro Web Factory. Genera sitios web estáticos Astro para clientes mediante un pipeline de agentes OpenCode.
+Workspace del harness Astro Web Factory. Genera sitios web estáticos Astro para clientes mediante un pipeline de agentes de Claude Code.
 
 ## Quickstart
 
 1. **Instalar dependencias del harness:**
    ```bash
-   cd .opencode && npm install
+   cd harness && npm install
    ```
 
 2. **Configurar la plantilla Astro:**
-   Edita `.opencode/config/template.json` y define el repo de la plantilla:
+   Edita `harness/config/template.json` y define el repo de la plantilla:
    ```json
    {
      "repo": "https://github.com/usuario/astro-template",
      "branch": "main"
    }
    ```
-   La plantilla debe cumplir el [contrato de plantilla](.opencode/template-contract.md).
+   La plantilla debe cumplir el [contrato de plantilla](harness/template-contract.md).
 
 3. **Crear un nuevo proyecto:**
    ```
@@ -51,9 +51,11 @@ Workspace del harness Astro Web Factory. Genera sitios web estáticos Astro para
 
 ## Herramientas
 
-- `node .opencode/scripts/clone-template.mjs <dir> [--force]` — clona la plantilla
-- `node .opencode/scripts/validate-spec.mjs <spec.json>` — valida el spec contra el schema
-- `npm test` (en `.opencode/`) — tests de fixtures
+- `node harness/scripts/clone-template.mjs <dir> [--force]` — clona la plantilla
+- `node harness/scripts/validate-spec.mjs <spec.json>` — valida el spec contra el schema
+- `npm test` (en `harness/`) — tests de fixtures
+
+`harness/` guarda las herramientas del pipeline (scripts, schemas, perfiles de rubro, guidelines, config de plantilla). Las skills viven en `.claude/skills/`.
 
 ## Convenciones clave
 
@@ -65,6 +67,6 @@ Workspace del harness Astro Web Factory. Genera sitios web estáticos Astro para
 ## Docs adicionales
 
 - [AGENTS.md](./AGENTS.md) — resumen ejecutivo del pipeline
-- [SEO & GTM Standards](.opencode/guidelines/seo-gtm-standards.md) — checklist de auditoría
-- [Template Contract](.opencode/template-contract.md) — requisitos de la plantilla Astro
-- [Site Spec Schema](.opencode/schemas/site-spec.schema.json) — contrato de datos
+- [SEO & GTM Standards](harness/guidelines/seo-gtm-standards.md) — checklist de auditoría
+- [Template Contract](harness/template-contract.md) — requisitos de la plantilla Astro
+- [Site Spec Schema](harness/schemas/site-spec.schema.json) — contrato de datos

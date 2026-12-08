@@ -4,8 +4,8 @@
   "permissions": {
     "additionalDirectories": ["../"],
     "allow": [
-      "Bash(node .opencode/scripts/*)",
-      "Bash(node */.opencode/scripts/*)",
+      "Bash(node harness/scripts/*)",
+      "Bash(node */harness/scripts/*)",
       "Bash(npm install)",
       "Bash(npm run build)",
       "Bash(npx astro sync)",

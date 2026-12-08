@@ -1,6 +1,6 @@
 # Template Contract
 
-This document defines the requirements that the versioned Astro template (configured in `.opencode/config/template.json`) must satisfy. The harness agents assume these conventions; if the template does not comply, the pipeline will fail or produce incorrect output.
+This document defines the requirements that the versioned Astro template (configured in `harness/config/template.json`) must satisfy. The harness agents assume these conventions; if the template does not comply, the pipeline will fail or produce incorrect output.
 
 ## Required structure
 

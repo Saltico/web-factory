@@ -1,39 +1,41 @@
-# Harness dual: OpenCode + Claude Code
+# Harness en Claude Code
 
-El mismo pipeline corre en dos herramientas, cada una con su propia suscripción:
+Desde la rama `claude-code` el harness corre **solo en Claude Code**. OpenCode quedó deprecado: se eliminaron sus agentes, comandos y `opencode.json`, y la antigua carpeta `.opencode/` se reorganizó así:
 
-| | OpenCode | Claude Code |
-|---|---|---|
-| Arranque | `opencode` (agente por defecto `00-orchestrator`) | `claude --agent 00-orchestrator` |
-| Agentes | `.opencode/agents/` | `.claude/agents/` |
-| Comandos | `.opencode/command/` | `.claude/commands/` |
-| MCP Hostinger | `opencode.json` | `.mcp.json` (autorizar con `/mcp`) |
-| Reglas | `AGENTS.md` | `CLAUDE.md` → importa `AGENTS.md` |
+- Skills → `.claude/skills/` (descubrimiento nativo de Claude Code).
+- Scripts, schemas, perfiles de rubro, guidelines, config de plantilla y dependencias de Node → `harness/`.
 
-**Compartido (una sola copia):** `AGENTS.md`, `.opencode/scripts/`, `.opencode/schemas/`, `.opencode/guidelines/`, `.opencode/skills/`, `.opencode/config/template.json`, `.opencode/template-contract.md`.
+La versión dual sigue en el historial de git anterior a ese cambio.
 
-**Duplicado (mantener en sincronía):** los prompts de los 6 agentes y los 2 comandos. Si cambias uno, actualiza su par.
+| | Dónde |
+|---|---|
+| Arranque | `claude --agent 00-orchestrator` desde `web-factory/` |
+| Agentes | `.claude/agents/` |
+| Comandos | `.claude/commands/` (`new-client`, `migrate`, `lead-spec`, `lead-build`) |
+| Hook de aprobación | `.claude/hooks/require-approval.mjs` |
+| MCP Hostinger | `.mcp.json` (autorizar con `/mcp`) |
+| Reglas | `CLAUDE.md` → importa `AGENTS.md` |
+| Skills | `.claude/skills/` (`astro`, `impeccable`, `keystatic-astro`, `grill-me`) |
+| Herramientas | `harness/scripts/`, `harness/schemas/`, `harness/rubros/`, `harness/guidelines/`, `harness/config/template.json`, `harness/template-contract.md` (dependencias: `cd harness && npm install`) |
 
-## Diferencias de Claude Code
+## Particularidades
 
-- El orquestador es el hilo principal: los subagentes no pueden hablar con el usuario ni lanzar otros subagentes. Por eso el intake (antes `grill-me` dentro del architect) lo hace el orquestador con AskUserQuestion.
+- El orquestador es el hilo principal: los subagentes no pueden hablar con el usuario ni lanzar otros subagentes. El intake (antes `grill-me` dentro del architect) lo hace el orquestador con AskUserQuestion.
 - En `/migrate` el setup del proyecto lo hace `01-architect` (el orquestador no tiene Bash).
 - Gate reforzado por código: hook `PreToolUse` en `02-astro-builder` → `.claude/hooks/require-approval.mjs` bloquea escrituras si falta `meta.approvedAt` (o si intenta editar `site-spec.json`). Requiere `node` en el PATH. No cubre archivos escritos vía Bash.
 - Modelos: orchestrator y migrator `opus`; architect, builder y deployer `sonnet`; seo-auditor `haiku`.
-- Eject (Fase 3) también elimina `.claude/` y `CLAUDE.md` del proyecto cliente.
+- Eject (Fase 3) elimina `.claude/`, `CLAUDE.md`, `AGENTS.md` y cualquier rastro del harness del proyecto cliente.
 
-## Cómo repartir el uso entre ambas suscripciones
+## Flujo de prospección (headless)
 
-El estado del pipeline vive en archivos (`site-spec.json`, `meta.approvedAt`, historial git del proyecto cliente), no en la conversación. Eso permite cambiar de herramienta entre fases sin perder nada.
+`/lead-spec` y `/lead-build` están pensados para correr sin interacción (`claude -p`), desde Prospector o la terminal:
 
-Reglas:
+```powershell
+claude -p "/lead-spec D:/ruta/lead.json" --output-format json --allowedTools Read Write Edit Glob Grep Agent "Bash(node:*)" "Bash(git clone:*)" "Bash(mkdir:*)" "Bash(ls:*)"
+```
 
-1. **Una herramienta por proyecto a la vez.** Nunca dos agentes escribiendo en el mismo proyecto cliente simultáneamente.
-2. **Cambia de herramienta solo en los límites de fase** (spec aprobado, demo publicada, CMS publicado). Cada fase termina con un commit `fase-N: ...` que sirve de handoff.
-3. **Asigna por tipo de trabajo:**
-   - Claude Code: intake + spec, migraciones, primer build de un sitio nuevo, revisión de diseño con `impeccable`, bugs difíciles.
-   - OpenCode: iteraciones por cambios del cliente, Fase 2 (colecciones Keystatic siguiendo la skill), auditoría SEO, deploys.
-4. **Cuando una ventana de uso se agota**, termina o commitea la fase en curso y sigue en la otra herramienta con `/new-client` → retoma desde el estado del proyecto (pídele al orquestador que lea `site-spec.json` y `git log` del proyecto).
-5. Puedes trabajar **dos clientes en paralelo**, uno en cada herramienta.
-
-No conectes la suscripción de Claude a OpenCode: Anthropic no permite usar suscripciones Pro/Max en herramientas de terceros; en OpenCode solo funcionaría con API key (pago por token, aparte de la suscripción).
+- Ejecútalo desde **PowerShell**. En Git Bash, MSYS convierte `/lead-spec` en una ruta de Windows; si no hay más remedio, antepone `MSYS_NO_PATHCONV=1`.
+- Agrega `"PowerShell(node:*)"` a `--allowedTools` si el agente usa PowerShell en tu máquina.
+- Sin acceso a GitHub (o en Docker), clona desde un mirror local: `TEMPLATE_REPO=D:/ruta/astro-template` (usa la rama de `template.json`).
+- Nunca aprueban el spec: entre ambos comandos una persona ejecuta `node harness/scripts/approve-spec.mjs <spec> --yes`.
+- `--output-format json` devuelve `total_cost_usd`: así se mide el costo por demo.

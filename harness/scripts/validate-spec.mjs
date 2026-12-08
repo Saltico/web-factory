@@ -115,8 +115,21 @@ console.log(`Contact form:  ${features.has_contact_form ? 'yes' : 'no'}`);
 console.log(`Dark mode:     ${features.dark_mode ? 'yes' : 'no'}`);
 console.log(`i18n:          ${i18nStr}`);
 console.log(`Approved at:   ${approvedStr}`);
+if (meta.prospectDemo) {
+  console.log(`Prospect demo: yes (rubro: ${meta.rubro || '(not set)'})`);
+}
 console.log('=========================');
 console.log('');
+
+const assumptions = Array.isArray(meta.assumptions) ? meta.assumptions : [];
+if (assumptions.length > 0) {
+  console.log(`=== SUPUESTOS A CONFIRMAR (${assumptions.length}) ===`);
+  for (const a of assumptions) console.log(`  - ${a}`);
+  console.log('');
+} else if (meta.prospectDemo) {
+  console.log('⚠️  Prospect demo without meta.assumptions: every inferred value must be listed there.');
+  console.log('');
+}
 
 if (schemaDriftWarning) {
   console.log('⚠️  WARNING: The local schema copy in the project differs from the harness schema.');
