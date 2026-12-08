@@ -13,7 +13,7 @@
 - Fase 3 (producción): tras aprobación del CMS → `04-deployer-ejector` ejecta rastros del harness y despliega a Hostinger vía MCP (`https://mcp.hostinger.com`, OAuth en navegador la primera vez) o al hosting acordado.
 - Flujo alternativo: comando `/migrate <ruta-o-URL-HTML>` → `05-migrator` analiza HTML → genera `site-spec.json` + documenta APIs en `apis.md` si existen → GATE de aprobación → stamp `meta.approvedAt` → `02-astro-builder` → `03-seo-auditor` → `04-deployer-ejector` (Fase 1 → Fase 2 → Fase 3).
 
-- Flujo de prospección (sin interacción, lo usa Prospector): `/lead-spec <lead.json>` → valida lead + perfil de rubro → `01-architect` en modo prospección genera `site-spec.json` con `meta.prospectDemo` y `meta.assumptions` en `LEADS_DIR/<slug>` (por defecto `../leads/<slug>`) → **una persona revisa y aprueba** con `approve-spec.mjs` → `/lead-build <proyecto> [--local]` → builder (reglas de demo: noindex, sin assets de terceros, franja "Propuesta de diseño") → auditor → solo Fase 1 en GitHub Pages (`DEMOS_GITHUB_ORG`) o nada con `--local`.
+- Flujo de prospección (sin interacción, lo usa Prospector): `/lead-spec <brief.json>` → valida el brief (datos del negocio + copia del perfil, lo arma Prospector) → `01-architect` en modo prospección genera `site-spec.json` con `meta.prospectDemo` y `meta.assumptions` en `LEADS_DIR/<slug>` (por defecto `../leads/<slug>`) → **una persona revisa y aprueba** con `approve-spec.mjs` → `/lead-build <proyecto> [--local]` → builder (reglas de demo: noindex, sin assets de terceros, franja "Propuesta de diseño") → auditor → solo Fase 1 en GitHub Pages (`DEMOS_GITHUB_ORG`) o nada con `--local`.
 
 ## Herramientas clave
 
@@ -21,9 +21,9 @@
 - `node harness/scripts/clone-template.mjs <target-dir>`: clona la plantilla (depth 1), borra `.git` y copia el schema al proyecto. Soporta `--force` para limpiar directorio existente.
 - `node harness/scripts/validate-spec.mjs <project>/site-spec.json`: valida contra el schema (ajv), imprime resumen con contacto, analytics, aprobación, y bloque "APPROVAL REQUIRED". Detecta drift entre el schema local del proyecto y el del harness.
 - `harness/schemas/site-spec.schema.json`: guía del contrato de datos; se copia a cada proyecto generado (donde vive el spec real).
-- `node harness/scripts/validate-lead.mjs <lead.json>` (o `--rubros`): valida el lead contra `lead.schema.json` y su perfil de rubro contra `rubro-profile.schema.json`; imprime `projectDir`.
+- `harness/schemas/brief.schema.json`: contrato de entrada de `/lead-spec`. El harness no guarda perfiles de rubro ni datos de negocios: quien invoca (Prospector u operador) arma el brief con los datos del negocio, una copia del perfil y, opcionalmente, las paletas y tipografías a evitar.
+- `node harness/scripts/validate-brief.mjs <brief.json>`: valida un brief e imprime `projectDir`. Con `--profile <archivo>` valida solo un perfil (lo usa Prospector para revisar los suyos).
 - `node harness/scripts/approve-spec.mjs <spec> --yes`: estampa `meta.approvedAt`. **Solo uso humano** (operador o botón "Aprobar spec"); ningún agente lo ejecuta.
-- `harness/rubros/<rubro>.json`: perfiles de rubro (páginas, servicios, paletas, tipografías, tono, SEO local, prohibiciones). Sin perfil no hay demo de prospección.
 - `harness/guidelines/seo-gtm-standards.md`: checklist del auditor SEO.
 - `harness/template-contract.md`: contrato que debe cumplir la plantilla Astro del repo versionado.
 - `.claude/skills/`: skills del proyecto (`astro`, `impeccable`, `keystatic-astro`, `grill-me`).

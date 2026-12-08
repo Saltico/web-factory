@@ -116,7 +116,7 @@ console.log(`Dark mode:     ${features.dark_mode ? 'yes' : 'no'}`);
 console.log(`i18n:          ${i18nStr}`);
 console.log(`Approved at:   ${approvedStr}`);
 if (meta.prospectDemo) {
-  console.log(`Prospect demo: yes (rubro: ${meta.rubro || '(not set)'})`);
+  console.log(`Prospect demo: yes (perfil: ${meta.rubro || '(not set)'}${meta.profileVersion ? ` v${meta.profileVersion}` : ''})`);
 }
 console.log('=========================');
 console.log('');
