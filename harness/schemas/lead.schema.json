@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lead.schema.json",
+  "title": "Lead",
+  "description": "Datos de un negocio candidato que entrega el worker de Prospector a /lead-spec. Solo datos públicos obtenidos de fuentes legítimas (Places API, OSM, carga manual) más las notas del operador. Nunca texto de reseñas, logos ni fotos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "name", "rubro", "comuna", "source"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "leadId": { "type": ["integer", "string"], "description": "Id del lead en Prospector." },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Carpeta del proyecto en LEADS_DIR y nombre del repo de la demo." },
+    "name": { "type": "string", "minLength": 1 },
+    "rubro": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Debe existir harness/rubros/<rubro>.json." },
+    "comuna": { "type": "string" },
+    "region": { "type": "string" },
+    "address": { "type": "string" },
+    "phone": { "type": "string", "pattern": "^\\+[1-9][0-9]{7,14}$", "description": "E.164." },
+    "phoneIsMobile": { "type": "boolean", "description": "True si el teléfono acepta WhatsApp (en Chile: +569…)." },
+    "placeId": { "type": "string" },
+    "placeTypes": { "type": "array", "items": { "type": "string" } },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lng"],
+      "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } }
+    },
+    "mapsEmbedUrl": { "type": "string", "format": "uri", "description": "URL de iframe ya armada por el worker (Maps Embed API). Si no viene, la demo no muestra mapa." },
+    "openingHours": { "type": "array", "items": { "type": "string" }, "description": "Líneas legibles, ej. 'lunes: 10:00–20:00'." },
+    "rating": { "type": "number", "minimum": 0, "maximum": 5 },
+    "reviewsCount": { "type": "integer", "minimum": 0 },
+    "social": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instagram": { "type": "string", "format": "uri" },
+        "facebook": { "type": "string", "format": "uri" },
+        "tiktok": { "type": "string", "format": "uri" }
+      }
+    },
+    "notes": { "type": "string", "description": "Notas del operador (lo que vio en su Instagram o Maps). Tienen prioridad sobre el perfil de rubro." },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["places", "osm", "manual", "fixture"] },
+        "fetchedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

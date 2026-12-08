@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "clientName": "La Navaja del Barrio",
+    "version": "0.1.0",
+    "prospectDemo": true,
+    "rubro": "barberia",
+    "assumptions": ["Servicios: corte clásico, afeitado con navaja, perfilado de barba — no confirmados"]
+  },
+  "brand": { "name": "La Navaja del Barrio" },
+  "site": { "language": "es" },
+  "pages": [{ "route": "/" }],
+  "seo": { "robots": "noindex, nofollow" }
+}

@@ -1,0 +1,7 @@
+{
+  "slug": "ferreteria-ficticia",
+  "name": "Ferretería Ficticia",
+  "rubro": "ferreteria-inexistente",
+  "comuna": "Ñuñoa",
+  "source": { "type": "fixture" }
+}

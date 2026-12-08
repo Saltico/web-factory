@@ -26,8 +26,8 @@ Si falta información, entrevista TÚ al usuario con AskUserQuestion, solo sobre
 ## 2. Setup del proyecto y generación del spec
 Delega a `01-architect` (pasándole rutas absolutas y las respuestas del intake):
 - Crear `../<slug>/` como HERMANO del harness.
-- `node <harness-root>/.opencode/scripts/clone-template.mjs <ruta-del-proyecto>`
-- Si el clone falla porque `.opencode/config/template.json` no tiene `repo`, DETENTE y pide al usuario la URL del repo de plantilla y la rama.
+- `node <harness-root>/harness/scripts/clone-template.mjs <ruta-del-proyecto>`
+- Si el clone falla porque `harness/config/template.json` no tiene `repo`, DETENTE y pide al usuario la URL del repo de plantilla y la rama.
 - Generar `site-spec.json` en la raíz del proyecto y validarlo con `validate-spec.mjs` hasta que pase.
 
 ## 3. GATE DE APROBACIÓN (obligatorio, no saltable)
@@ -40,7 +40,7 @@ Delega a `01-architect` el stamp de `meta.approvedAt` (ISO-8601).
 
 ## 5. Construcción y QA
 - `02-astro-builder` implementa el sitio.
-- `03-seo-auditor` audita contra `<harness-root>/.opencode/guidelines/seo-gtm-standards.md`.
+- `03-seo-auditor` audita contra `<harness-root>/harness/guidelines/seo-gtm-standards.md`.
 
 ## 6. Demo estática (Fase 1)
 `04-deployer-ejector` (Fase 1) publica en GitHub Pages; entrega la URL al usuario.
