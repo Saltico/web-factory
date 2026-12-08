@@ -21,7 +21,7 @@
 - `node harness/scripts/clone-template.mjs <target-dir>`: clona la plantilla (depth 1), borra `.git` y copia el schema al proyecto. Soporta `--force` para limpiar directorio existente.
 - `node harness/scripts/validate-spec.mjs <project>/site-spec.json`: valida contra el schema (ajv), imprime resumen con contacto, analytics, aprobación, y bloque "APPROVAL REQUIRED". Detecta drift entre el schema local del proyecto y el del harness.
 - `harness/schemas/site-spec.schema.json`: guía del contrato de datos; se copia a cada proyecto generado (donde vive el spec real).
-- `harness/schemas/brief.schema.json`: contrato de entrada de `/lead-spec`. El harness no guarda perfiles de rubro ni datos de negocios: quien invoca (Prospector u operador) arma el brief con los datos del negocio, una copia del perfil y, opcionalmente, las paletas y tipografías a evitar.
+- `harness/schemas/brief.schema.json`: contrato de entrada de `/lead-spec`. El harness no guarda perfiles de rubro ni datos de negocios: quien invoca (Prospector u operador) arma el brief con los datos del negocio, una copia del perfil y, opcionalmente, las paletas y tipografías a evitar (`avoid`, preferencia suave que solo desempata).
 - `node harness/scripts/validate-brief.mjs <brief.json>`: valida un brief e imprime `projectDir`. Con `--profile <archivo>` valida solo un perfil (lo usa Prospector para revisar los suyos).
 - `node harness/scripts/approve-spec.mjs <spec> --yes`: estampa `meta.approvedAt`. **Solo uso humano** (operador o botón "Aprobar spec"); ningún agente lo ejecuta.
 - `harness/guidelines/seo-gtm-standards.md`: checklist del auditor SEO.

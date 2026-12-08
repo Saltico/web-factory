@@ -31,7 +31,7 @@ La versión dual sigue en el historial de git anterior a ese cambio.
 
 `/lead-spec` y `/lead-build` están pensados para correr sin interacción (`claude -p`), desde Prospector o la terminal.
 
-El harness no conoce rubros: `/lead-spec` recibe un **brief** (`harness/schemas/brief.schema.json`) con los datos del negocio, una copia del perfil de diseño y contenido, y opcionalmente las paletas y tipografías a evitar. Lo arma Prospector (`prospector/scripts/build-brief.mjs`) a partir del lead y de sus perfiles de rubro. Para revisar un perfil contra el contrato: `node harness/scripts/validate-brief.mjs --profile <perfil.json>`.
+El harness no conoce rubros: `/lead-spec` recibe un **brief** (`harness/schemas/brief.schema.json`) con los datos del negocio, una copia del perfil de diseño y contenido, y opcionalmente las paletas y tipografías a evitar (preferencia suave: solo desempata; los colores propios del negocio siempre ganan). Lo arma Prospector (`prospector/scripts/build-brief.mjs`) a partir del lead y de sus perfiles de rubro. Para revisar un perfil contra el contrato: `node harness/scripts/validate-brief.mjs --profile <perfil.json>`.
 
 
 ```powershell

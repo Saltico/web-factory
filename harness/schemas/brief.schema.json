@@ -40,7 +40,7 @@
     "avoid": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Elecciones usadas hace poco en demos del mismo tipo y zona; el architect las evita si hay alternativa.",
+      "description": "Preferencia suave para variar entre demos cercanas: ids de paletas y tipografías del perfil usados hace poco en demos del mismo rubro y comuna. Solo desempata entre opciones que calzan igual de bien; los colores propios del negocio (notas) y el mejor calce siempre ganan. Compara ids, no colores: no rechaza paletas por parecido. Solo existe en demos de prospección (/lead-spec); en /new-client y /migrate la marca la define el cliente.",
       "properties": {
         "paletas": {
           "type": "array",
