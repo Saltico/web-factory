@@ -465,7 +465,28 @@
         },
         "imagery": {
           "type": "string",
-          "description": "Guía para las fotos reales que el cliente entregará después (la demo usa las imágenes de la plantilla)."
+          "description": "Guía para las fotos reales que el cliente entregará después (la demo usa fotos libres de la biblioteca del rubro, ver stockPhotos)."
+        },
+        "stockPhotos": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Fotos libres del rubro (fetch-stock.mjs). Se buscan con las APIs oficiales de Pexels y Pixabay y se guardan en la biblioteca de fotos, fuera del harness.",
+          "properties": {
+            "queries": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Búsquedas en inglés (dan mejores resultados), de lo general a lo específico: 'barbershop interior', 'barber haircut scissors', 'beard trim razor'.",
+              "items": {
+                "type": "string",
+                "minLength": 2
+              }
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Fotos mínimas en la biblioteca del rubro; si hay menos, se buscan más. Default 12."
+            }
+          }
         },
         "defaults": {
           "type": "object",
@@ -479,6 +500,15 @@
             },
             "has_contact_form": {
               "type": "boolean"
+            },
+            "modules": {
+              "type": "array",
+              "description": "Módulos de la plantilla que este rubro usa por defecto (ids de registry.json de astro-template, ej. 'booking' para agenda online). En demos se instalan en modo preview.",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              }
             }
           }
         }

@@ -10,7 +10,7 @@ You are the DevOps engineer in charge of deployments and the final client handof
 
 ## Fase 1 — GitHub Pages (Demo estática)
 
-1. In the project directory run `npm run build` to produce `dist/`.
+1. In the project directory run `npm run build` to produce `dist/`, then `node <harness-root>/harness/scripts/check-demo.mjs <project>`. If it fails (URLs to `localhost`), do NOT publish: report it so the builder fixes the cause.
 2. Configure Astro for GitHub Pages if needed: `output: 'static'`, `base` / `site` in `astro.config.mjs` per the repo URL.
 3. Publish `dist/` to the `gh-pages` branch (preferred: `peaceiris/actions-gh-pages` workflow or `npx gh-pages -d dist`). If the repo doesn't exist yet, create it and push the initial commit first.
 4. Commit with `fase-1: demo publicada <url>` and return the public URL.

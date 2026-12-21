@@ -285,6 +285,26 @@
             }
           }
         },
+        "modules": {
+          "type": "array",
+          "description": "Template modules to install with harness/scripts/add-module.mjs (ids from astro-template registry.json, e.g. 'booking'). 'preview' works without any backend (demos, GitHub Pages); 'live' needs the module's env vars (e.g. PUBLIC_BOOKING_API_URL).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["preview", "live"],
+                "default": "preview"
+              }
+            }
+          }
+        },
         "dark_mode": {
           "type": "boolean",
           "description": "Enable dark mode toggle. When true, Tailwind dark: variants and a theme switcher are included."

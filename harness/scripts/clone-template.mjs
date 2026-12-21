@@ -101,6 +101,13 @@ if (existsSync(gitDir)) {
   rmSync(gitDir, { recursive: true, force: true });
 }
 
+// Lo que solo sirve en el repo de la plantilla: el catálogo de componentes y las fuentes de los
+// módulos. Los módulos se instalan después con add-module.mjs, solo los que el spec pide.
+for (const rel of ['src/pages/catalogo.astro', 'modules', 'registry.json']) {
+  const p = join(resolvedTarget, rel);
+  if (existsSync(p)) rmSync(p, { recursive: true, force: true });
+}
+
 const schemaSrc = resolve(__dirname, '..', 'schemas', 'site-spec.schema.json');
 const schemaDst = join(resolvedTarget, 'site-spec.schema.json');
 if (existsSync(schemaSrc)) {
