@@ -13,8 +13,10 @@ Flujo **sin interacción** (headless): **no uses AskUserQuestion**. Sigue las re
 - Si `meta.prospectDemo` no es `true`: DETENTE; este comando es solo para demos de prospección (usa `/new-client`).
 
 ## 2. Build
-Delega a `02-astro-builder` (rutas absolutas de harness y proyecto). Indícale explícitamente que es una **demo de prospección** y que aplique su sección "Demos de prospección". Debe terminar con `npm run build` sin errores.
+Delega a `02-astro-builder` (rutas absolutas de harness y proyecto). Indícale explícitamente que es una **demo de prospección** y que aplique su sección "Demos de prospección". Si el spec tiene `features.modules`, debe instalarlos con `add-module.mjs --from-spec` (modo preview). Debe terminar con `npm run build` sin errores.
 Si falla: reintenta con el error (máx. 3) y luego reporta el log.
+
+Después del build, ejecuta tú `node <harness>/harness/scripts/check-demo.mjs <proyecto>`. Si falla (URLs a `localhost`), devuelve la salida al builder para que corrija la causa y repite (máx. 2). Nunca publiques una demo que no pase este chequeo.
 
 ## 3. QA
 Delega a `03-seo-auditor` indicando que es una demo de prospección (el `noindex` y el `Disallow` son intencionales). Errores estructurales → builder corrige → re-auditoría (máx. 2 ciclos).

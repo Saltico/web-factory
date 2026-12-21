@@ -24,6 +24,9 @@
 - `harness/schemas/brief.schema.json`: contrato de entrada de `/lead-spec`. El harness no guarda perfiles de rubro ni datos de negocios: quien invoca (Prospector u operador) arma el brief con los datos del negocio, una copia del perfil y, opcionalmente, las paletas y tipografías a evitar (`avoid`, preferencia suave que solo desempata).
 - `node harness/scripts/validate-brief.mjs <brief.json>`: valida un brief e imprime `projectDir`. Con `--profile <archivo>` valida solo un perfil (lo usa Prospector para revisar los suyos).
 - `node harness/scripts/approve-spec.mjs <spec> --yes`: estampa `meta.approvedAt`. **Solo uso humano** (operador o botón "Aprobar spec"); ningún agente lo ejecuta.
+- `node harness/scripts/add-module.mjs <proyecto> <id>... | --from-spec | --list`: instala módulos de la plantilla (`registry.json` de astro-template, formato shadcn: agenda `booking`, etc.) en el proyecto; `--from <carpeta>` lee una copia local de la plantilla. Los módulos no son ramas: viven en `modules/` del repo de la plantilla y `clone-template.mjs` los quita del proyecto junto con el catálogo `/catalogo`.
+- `node harness/scripts/check-demo.mjs <proyecto>`: revisa `dist/` y falla si hay URLs a `localhost` (en la demo publicada dejan secciones vacías). Obligatorio antes de dar por terminado un build o publicarlo.
+- `node harness/scripts/fetch-stock.mjs --brief <brief.json> | --rubro <id> --query "<q>"`: asegura la biblioteca de fotos libres del rubro en `MEDIA_LIBRARY_DIR/<rubro>/` (por defecto `../media-library/`, FUERA del harness). Si hay menos de `profile.stockPhotos.min` (default 12), busca con las APIs oficiales de Pexels y Pixabay (`PEXELS_API_KEY`, `PIXABAY_API_KEY`; nunca scraping) usando `profile.stockPhotos.queries`, descarga y registra fuente, autor y licencia (`index.json`, `CREDITS.md`). Sin claves avisa y no frena el flujo. El builder elige de ahí las fotos de las demos.
 - `harness/guidelines/seo-gtm-standards.md`: checklist del auditor SEO.
 - `harness/template-contract.md`: contrato que debe cumplir la plantilla Astro del repo versionado.
 - `.claude/skills/`: skills del proyecto (`astro`, `impeccable`, `keystatic-astro`, `grill-me`).
@@ -32,7 +35,7 @@
 
 - `site-spec.json` y `site-spec.schema.json` viven en la raíz del proyecto cliente, NUNCA en el harness.
 - Los datos del cliente (email, teléfono, analytics IDs, etc.) se almacenan como variables de entorno en el proyecto Astro (`.env`), NUNCA en el harness. El harness solo sirve de guía, instructor y revisor.
-- Assets: durante la demo se usan las imágenes dummy/optimizadas (.avif/.webp) de la plantilla; el usuario las reemplaza manualmente. Imágenes de diseño dadas como URL se descargan y localizan en build; contenido externo genuino (embeds) se queda como URL https.
+- Assets: la plantilla no trae fotos; en las demos se usan fotos libres de la biblioteca del rubro (`fetch-stock.mjs`, fuera del harness), optimizadas por `astro:assets` (.avif/.webp), y el cliente las reemplaza por las suyas. Imágenes de diseño dadas como URL se descargan y localizan en build; contenido externo genuino (embeds) se queda como URL https.
 - Dependencias del tooling del harness: `cd harness && npm install` (ajv, ajv-formats). Tests: `npm test` valida fixtures contra el schema.
 - La plantilla base incluye toggle dark/light y switcher ES/EN; los flags `features.dark_mode` y `features.i18n` del spec deciden si se mantienen o se REMUEVEN en el build (por defecto se remueven si no se piden).
 - CMS ligero Fase 2: Keystatic vía skill `keystatic-astro` (patrón dual-file `cms/{name}Keystatic.ts` + `{name}Astro.ts`). Keystatic gestiona contenido (incluido contenido localizado); el routing i18n y el switcher son responsabilidad de Astro.

@@ -169,6 +169,19 @@ Required dependencies: `@keystatic/core`, `@keystatic/astro`, `react`, `react-do
 - The template ships no dummy photos; the builder adds the demo images to `src/assets/img`.
 - An `astro:build:done` integration prunes unreferenced originals from `dist/_astro` (Astro 5 workaround).
 
+## Modules registry and component catalog
+
+Optional features (booking, later shop and section blocks) are NOT branches: they are **modules** in the same repo, outside `src/`, so a site that does not use them gets no code.
+
+- `registry.json` (repo root) follows the shadcn registry format (`$schema: https://ui.shadcn.com/schema/registry.json`). Each item: `name` (module id), `type: "registry:block"`, `title`, `description`, `files[]` (`path` in the repo → `target` in the client project), optional `dependencies` (npm), `registryDependencies` (other module ids), `envVars`, and `meta` (`modes`, `liveRequiresEnv`, `variants`, `rubros`, `usage`, `notes`).
+- Module sources live in `modules/<id>/`. Every module MUST:
+  - be Astro-native (no React/framework islands) and use the template tokens (`--color-*`, `--font-*`, `--spacing-*`, `--radius-*`);
+  - offer a **preview** mode that works with no backend (static demos on GitHub Pages) and says it is a demo;
+  - never render an empty block: if its live env vars are missing it renders nothing (or preview when asked);
+  - work under a sub-path (`base`): no root-absolute URLs to external services hardcoded, no `localhost`.
+- `src/pages/catalogo.astro` renders every UI component with its variants and every module in preview mode, for review (`npm run dev` → `/catalogo`). It is `noindex` and excluded from the sitemap.
+- `clone-template.mjs` deletes `src/pages/catalogo.astro`, `modules/` and `registry.json` from client projects; `add-module.mjs` installs only the modules the spec lists (`features.modules`) and records them in `modules.lock.json`.
+
 ## Build configuration
 
 - `astro.config.mjs`: `output: 'static'`
@@ -189,6 +202,7 @@ Required dependencies: `@keystatic/core`, `@keystatic/astro`, `react`, `react-do
 Before publishing a new version of the template repo, verify:
 
 - [ ] All required files exist (see structure above)
+- [ ] `registry.json` lists every folder in `modules/`, every `files[].path` exists, and `/catalogo` shows each module in preview mode without console errors
 - [ ] `SEO.astro` accepts the documented props and is immutable
 - [ ] `hreflang="x-default"` points to the default-locale version of the page
 - [ ] `BaseLayout.astro` uses `SEO.astro`; `MetaTags.astro` does not exist in the template (no unused duplicates)

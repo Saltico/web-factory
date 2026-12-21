@@ -275,7 +275,18 @@
     "defaults": {
       "dark_mode": false,
       "i18n": false,
-      "has_contact_form": false
+      "has_contact_form": false,
+      "modules": [
+        "booking"
+      ]
+    },
+    "stockPhotos": {
+      "queries": [
+        "barbershop interior",
+        "barber haircut scissors",
+        "beard trim razor"
+      ],
+      "min": 12
     }
   },
   "avoid": {

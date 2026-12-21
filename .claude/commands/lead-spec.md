@@ -16,6 +16,11 @@ Ejecuta: `node <harness-root>/harness/scripts/validate-brief.mjs $ARGUMENTS`
 - Del JSON impreso toma `projectDir` (carpeta del proyecto, `LEADS_DIR/<slug>`) y `profile` (`id` y `version`). Incluye las `warnings` en tu respuesta final.
 - Si `projectDir` ya existe y no está vacío: DETENTE y repórtalo (no sobrescribas demos existentes).
 
+## 1b. Fotos del rubro
+Ejecuta: `node <harness-root>/harness/scripts/fetch-stock.mjs --brief $ARGUMENTS`
+- Asegura que la biblioteca de fotos libres del rubro (`MEDIA_LIBRARY_DIR/<rubro>/`, fuera del harness) tenga fotos; si no, las busca con las APIs oficiales de Pexels y Pixabay usando `profile.stockPhotos.queries`. Prospector ya lo ejecuta antes de llamarte: si dice "hay fotos suficientes", sigue.
+- Nunca falla el flujo: si avisa que faltan claves o red, incluye el aviso en tu respuesta final y sigue (la demo se construirá con las fotos que haya).
+
 ## 2. Delegar a `01-architect` en **modo prospección**
 Pásale rutas absolutas de: harness, `brief.json` y `projectDir`. Debe:
 1. Clonar la plantilla (el script crea `projectDir`): `node <harness-root>/harness/scripts/clone-template.mjs <projectDir>`. **Si el clon falla, DETENTE**: no generes el spec y escribe `lead-spec.out.json` con `{ "ok": false, "error": "<mensaje>" }` en el directorio padre de `projectDir` como `<slug>.lead-spec.out.json`. Sin plantilla no hay demo.
